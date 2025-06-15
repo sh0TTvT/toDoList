@@ -66,6 +66,7 @@ const Register = () => {
               onFinish={onFinish}
               initialValues={{ role: 'ROLE_USER' }}
               scrollToFirstError
+              layout="vertical"
             >
               <Form.Item
                 name="role"

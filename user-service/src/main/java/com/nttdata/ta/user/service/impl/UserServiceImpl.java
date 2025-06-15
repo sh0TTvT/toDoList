@@ -197,6 +197,10 @@ public class UserServiceImpl implements UserService {
     public void changeCurrentUserPassword(ChangePasswordRequest request) {
         String username = getCurrentUsername();
         log.info("开始为用户 {} 修改密码", username);
+        log.debug("密码修改请求数据: oldPassword={}, newPassword={}", 
+            request.getOldPassword() != null ? "已提供" : "未提供",
+            request.getNewPassword() != null ? "已提供" : "未提供");
+            
         User user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new UsernameNotFoundException("用户不存在: " + username));
 
@@ -208,7 +212,8 @@ public class UserServiceImpl implements UserService {
 
         // 验证新密码长度
         if (request.getNewPassword() == null || request.getNewPassword().length() < 6) {
-             throw new IllegalArgumentException("新密码长度不能少于6个字符");
+            log.warn("用户 {} 的新密码长度不符合要求", username);
+            throw new IllegalArgumentException("新密码长度不能少于6个字符");
         }
 
         // 更新为新密码

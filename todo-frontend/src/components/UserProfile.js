@@ -78,66 +78,68 @@ const UserProfile = () => {
                 <Row justify="center">
                     <Col xs={24} sm={20} md={16} lg={12} xl={10}>
                         <Spin spinning={loading}>
-                            <Title level={2} style={{ textAlign: 'center', marginBottom: '24px' }}>用户中心</Title>
-                            {error && <Alert message={error} type="error" showIcon closable onClose={() => setError('')} style={{ marginBottom: 24 }} />}
-                            
-                            {user && (
-                                <Card>
-                                    {!isEditing ? (
-                                        <>
-                                            <Descriptions bordered column={1}>
-                                                <Descriptions.Item label="用户名">
-                                                    <UserOutlined style={{ marginRight: 8 }} />{user.username}
-                                                </Descriptions.Item>
-                                                <Descriptions.Item label="全名">
-                                                    <IdcardOutlined style={{ marginRight: 8 }} />{user.fullName}
-                                                </Descriptions.Item>
-                                                <Descriptions.Item label="电子邮箱">
-                                                    <MailOutlined style={{ marginRight: 8 }} />{user.email}
-                                                </Descriptions.Item>
-                                                 <Descriptions.Item label="角色">
-                                                    <Text>{user.role === 'ROLE_ADMIN' ? '管理员' : '普通用户'}</Text>
-                                                </Descriptions.Item>
-                                            </Descriptions>
-                                            <Space style={{ marginTop: 16, float: 'right' }}>
-                                                <Button
-                                                    icon={<KeyOutlined />}
-                                                    onClick={() => setIsPasswordModalVisible(true)}
-                                                >
-                                                    修改密码
-                                                </Button>
-                                                <Button
-                                                    type="primary"
-                                                    icon={<EditOutlined />}
-                                                    onClick={() => setIsEditing(true)}
-                                                >
-                                                    编辑
-                                                </Button>
-                                            </Space>
-                                        </>
-                                    ) : (
-                                        <Form form={form} layout="vertical" onFinish={handleUpdate} initialValues={user}>
-                                            <Form.Item label="用户名">
-                                                <Input value={user.username} prefix={<UserOutlined />} disabled />
-                                            </Form.Item>
-                                            <Form.Item name="fullName" label="全名" rules={[{ required: true, message: '请输入您的全名!' }]}>
-                                                <Input prefix={<IdcardOutlined />} />
-                                            </Form.Item>
-                                            <Form.Item name="email" label="电子邮箱" rules={[{ required: true, message: '请输入您的电子邮箱!' }, { type: 'email', message: '请输入有效的电子邮箱地址!' }]}>
-                                                <Input prefix={<MailOutlined />} />
-                                            </Form.Item>
-                                            <Form.Item>
-                                                <Space style={{ float: 'right' }}>
-                                                    <Button onClick={() => setIsEditing(false)}>取消</Button>
-                                                    <Button type="primary" htmlType="submit" icon={<SaveOutlined />}>
-                                                        保存
+                            <div>
+                                <Title level={2} style={{ textAlign: 'center', marginBottom: '24px' }}>用户中心</Title>
+                                {error && <Alert message={error} type="error" showIcon closable onClose={() => setError('')} style={{ marginBottom: 24 }} />}
+                                
+                                {user && (
+                                    <Card>
+                                        {!isEditing ? (
+                                            <>
+                                                <Descriptions bordered column={1}>
+                                                    <Descriptions.Item label="用户名">
+                                                        <UserOutlined style={{ marginRight: 8 }} />{user.username}
+                                                    </Descriptions.Item>
+                                                    <Descriptions.Item label="全名">
+                                                        <IdcardOutlined style={{ marginRight: 8 }} />{user.fullName}
+                                                    </Descriptions.Item>
+                                                    <Descriptions.Item label="电子邮箱">
+                                                        <MailOutlined style={{ marginRight: 8 }} />{user.email}
+                                                    </Descriptions.Item>
+                                                     <Descriptions.Item label="角色">
+                                                        <Text>{user.role === 'ROLE_ADMIN' ? '管理员' : '普通用户'}</Text>
+                                                    </Descriptions.Item>
+                                                </Descriptions>
+                                                <Space style={{ marginTop: 16, float: 'right' }}>
+                                                    <Button
+                                                        icon={<KeyOutlined />}
+                                                        onClick={() => setIsPasswordModalVisible(true)}
+                                                    >
+                                                        修改密码
+                                                    </Button>
+                                                    <Button
+                                                        type="primary"
+                                                        icon={<EditOutlined />}
+                                                        onClick={() => setIsEditing(true)}
+                                                    >
+                                                        编辑
                                                     </Button>
                                                 </Space>
-                                            </Form.Item>
-                                        </Form>
-                                    )}
-                                </Card>
-                            )}
+                                            </>
+                                        ) : (
+                                            <Form form={form} layout="vertical" onFinish={handleUpdate} initialValues={user}>
+                                                <Form.Item label="用户名">
+                                                    <Input value={user.username} prefix={<UserOutlined />} disabled />
+                                                </Form.Item>
+                                                <Form.Item name="fullName" label="全名" rules={[{ required: true, message: '请输入您的全名!' }]}>
+                                                    <Input prefix={<IdcardOutlined />} />
+                                                </Form.Item>
+                                                <Form.Item name="email" label="电子邮箱" rules={[{ required: true, message: '请输入您的电子邮箱!' }, { type: 'email', message: '请输入有效的电子邮箱地址!' }]}>
+                                                    <Input prefix={<MailOutlined />} />
+                                                </Form.Item>
+                                                <Form.Item>
+                                                    <Space style={{ float: 'right' }}>
+                                                        <Button onClick={() => setIsEditing(false)}>取消</Button>
+                                                        <Button type="primary" htmlType="submit" icon={<SaveOutlined />}>
+                                                            保存
+                                                        </Button>
+                                                    </Space>
+                                                </Form.Item>
+                                            </Form>
+                                        )}
+                                    </Card>
+                                )}
+                            </div>
                         </Spin>
                     </Col>
                 </Row>
@@ -147,53 +149,67 @@ const UserProfile = () => {
                 title="修改密码"
                 visible={isPasswordModalVisible}
                 onCancel={() => setIsPasswordModalVisible(false)}
-                footer={null} // We will use the form's footer
+                footer={null}
             >
                 <Spin spinning={loading}>
-                    <Form form={passwordForm} layout="vertical" onFinish={handlePasswordChange}>
-                        <Form.Item
-                            name="oldPassword"
-                            label="旧密码"
-                            rules={[{ required: true, message: '请输入您的旧密码!' }]}
-                        >
-                            <Input.Password prefix={<LockOutlined />} placeholder="旧密码" />
-                        </Form.Item>
-                        <Form.Item
-                            name="newPassword"
-                            label="新密码"
-                            rules={[
-                                { required: true, message: '请输入您的新密码!' },
-                                { min: 6, message: '密码长度至少为6个字符!' }
-                            ]}
-                            hasFeedback
-                        >
-                            <Input.Password prefix={<LockOutlined />} placeholder="新密码" />
-                        </Form.Item>
-                        <Form.Item
-                            name="confirmNewPassword"
-                            label="确认新密码"
-                            dependencies={['newPassword']}
-                            hasFeedback
-                            rules={[
-                                { required: true, message: '请确认您的新密码!' },
-                                ({ getFieldValue }) => ({
-                                    validator(_, value) {
-                                        if (!value || getFieldValue('newPassword') === value) {
-                                            return Promise.resolve();
-                                        }
-                                        return Promise.reject(new Error('两次输入的新密码不一致!'));
-                                    },
-                                }),
-                            ]}
-                        >
-                            <Input.Password prefix={<LockOutlined />} placeholder="确认新密码" />
-                        </Form.Item>
-                        <Form.Item>
-                            <Button type="primary" htmlType="submit" style={{ width: '100%' }}>
-                                确认修改
-                            </Button>
-                        </Form.Item>
-                    </Form>
+                    <div>
+                        <Form form={passwordForm} layout="vertical" onFinish={handlePasswordChange}>
+                            <Form.Item
+                                name="oldPassword"
+                                label="旧密码"
+                                rules={[{ required: true, message: '请输入您的旧密码!' }]}
+                            >
+                                <Input.Password 
+                                    prefix={<LockOutlined />} 
+                                    placeholder="旧密码"
+                                    autoComplete="current-password"
+                                />
+                            </Form.Item>
+                            <Form.Item
+                                name="newPassword"
+                                label="新密码"
+                                rules={[
+                                    { required: true, message: '请输入您的新密码!' },
+                                    { min: 6, message: '密码长度至少为6个字符!' }
+                                ]}
+                                hasFeedback
+                            >
+                                <Input.Password 
+                                    prefix={<LockOutlined />} 
+                                    placeholder="新密码"
+                                    autoComplete="new-password"
+                                />
+                            </Form.Item>
+                            <Form.Item
+                                name="confirmNewPassword"
+                                label="确认新密码"
+                                dependencies={['newPassword']}
+                                hasFeedback
+                                rules={[
+                                    { required: true, message: '请确认您的新密码!' },
+                                    ({ getFieldValue }) => ({
+                                        validator(_, value) {
+                                            if (!value || getFieldValue('newPassword') === value) {
+                                                return Promise.resolve();
+                                            }
+                                            return Promise.reject(new Error('两次输入的新密码不一致!'));
+                                        },
+                                    }),
+                                ]}
+                            >
+                                <Input.Password 
+                                    prefix={<LockOutlined />} 
+                                    placeholder="确认新密码"
+                                    autoComplete="new-password"
+                                />
+                            </Form.Item>
+                            <Form.Item>
+                                <Button type="primary" htmlType="submit" style={{ width: '100%' }}>
+                                    确认修改
+                                </Button>
+                            </Form.Item>
+                        </Form>
+                    </div>
                 </Spin>
             </Modal>
         </Content>

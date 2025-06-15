@@ -1,8 +1,8 @@
 import React from 'react';
-import { Form, Input, Button, Row, Col } from 'antd';
+import { Form, Input, Button, Row, Col, AutoComplete } from 'antd';
 import { PlusOutlined } from '@ant-design/icons';
 
-const TodoForm = ({ onAddTodo }) => {
+const TodoForm = ({ onAddTodo, categories }) => {
   const [form] = Form.useForm();
 
   const onFinish = (values) => {
@@ -38,7 +38,13 @@ const TodoForm = ({ onAddTodo }) => {
         name="category"
         style={{ flex: 1 }}
       >
-        <Input placeholder="输入任务分类 (可选)" />
+        <AutoComplete
+          options={categories.map(cat => ({ value: cat }))}
+          placeholder="输入或选择分类 (可选)"
+          filterOption={(inputValue, option) =>
+            option.value.toUpperCase().indexOf(inputValue.toUpperCase()) !== -1
+          }
+        />
       </Form.Item>
       
       <Form.Item>

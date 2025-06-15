@@ -23,17 +23,24 @@ const Navbar = () => {
     window.dispatchEvent(new Event('login-state-change'));
   };
 
-  const userMenu = (
-    <Menu>
-        <Menu.Item key="profile" icon={<ProfileOutlined />}>
-            <Link to="/profile">用户中心</Link>
-        </Menu.Item>
-        <Menu.Divider />
-        <Menu.Item key="logout" icon={<LogoutOutlined />} onClick={handleLogout}>
-            退出登录
-        </Menu.Item>
-    </Menu>
-  );
+  const userMenu = {
+    items: [
+      {
+        key: 'profile',
+        icon: <ProfileOutlined />,
+        label: <Link to="/profile">用户中心</Link>,
+      },
+      {
+        type: 'divider',
+      },
+      {
+        key: 'logout',
+        icon: <LogoutOutlined />,
+        label: '退出登录',
+        onClick: handleLogout,
+      },
+    ]
+  };
 
   const checkLoginStatus = () => {
     const loggedIn = AuthService.isAuthenticated();
@@ -78,7 +85,7 @@ const Navbar = () => {
     <Header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <div style={{ display: 'flex', alignItems: 'center' }}>
             <Link to={isLoggedIn ? (isAdmin ? '/admin' : '/todos') : '/login'} style={{ color: 'white', fontSize: '20px', marginRight: '50px' }}>
-                待办事项系统
+                ToDoList
             </Link>
             <Menu theme="dark" mode="horizontal" selectedKeys={getSelectedKeys()}>
                 {isLoggedIn && !isAdmin && (
@@ -86,14 +93,14 @@ const Navbar = () => {
                         <Link to="/todos">我的待办</Link>
                     </Menu.Item>
                 )}
-                {isLoggedIn && (
-                     <Menu.Item key="/profile" icon={<UserOutlined />}>
-                        <Link to="/profile">用户中心</Link>
-                    </Menu.Item>
-                )}
                 {isAdmin && (
                     <Menu.Item key="/admin" icon={<DashboardOutlined />}>
                         <Link to="/admin">管理面板</Link>
+                    </Menu.Item>
+                )}
+                {isLoggedIn && (
+                     <Menu.Item key="/profile" icon={<UserOutlined />}>
+                        <Link to="/profile">用户中心</Link>
                     </Menu.Item>
                 )}
             </Menu>
@@ -102,10 +109,13 @@ const Navbar = () => {
         <Space>
             {isLoggedIn ? (
                 <Dropdown menu={userMenu} placement="bottomRight">
-                    <Space style={{ cursor: 'pointer' }}>
-                        <Avatar icon={<UserOutlined />} />
-                        <Text style={{ color: 'white' }}>欢迎, {username}</Text>
-                    </Space>
+                    <a onClick={(e) => e.preventDefault()}>
+                        <Space style={{ cursor: 'pointer' }}>
+                            <Avatar icon={<UserOutlined />} />
+                            <Text style={{ color: 'white' }}>欢迎, </Text>
+                            <Text style={{ color: 'white', fontWeight: 'bold', fontSize: '16px' }}>{username}</Text>
+                        </Space>
+                    </a>
                 </Dropdown>
             ) : (
                 <Menu theme="dark" mode="horizontal">

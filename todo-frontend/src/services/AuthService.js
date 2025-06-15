@@ -96,6 +96,10 @@ class AuthService {
         console.log('使用user.token');
         return { Authorization: `Bearer ${user.token}` };
       }
+      if (user.user && user.user.token) {
+        console.log('使用user.user.token');
+        return { Authorization: `Bearer ${user.user.token}` };
+      }
     }
     console.log('未找到令牌');
     return {};

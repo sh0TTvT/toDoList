@@ -1,9 +1,16 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Layout, Table, Button, Alert, Modal, Form, Input, Switch, Space, Tag, Typography, Spin } from 'antd';
 import { useNavigate } from 'react-router-dom';
 import UserService from '../services/UserService';
 import AuthService from '../services/AuthService';
-import { EditOutlined, DeleteOutlined, UserOutlined, MailOutlined, IdcardOutlined } from '@ant-design/icons';
+import { 
+  EditOutlined, 
+  DeleteOutlined, 
+  UserOutlined, 
+  MailOutlined, 
+  IdcardOutlined, 
+  SearchOutlined 
+} from '@ant-design/icons';
 
 const { Content } = Layout;
 const { Title } = Typography;
@@ -15,6 +22,9 @@ const AdminDashboard = () => {
   const [isEditModalVisible, setIsEditModalVisible] = useState(false);
   const [editingUser, setEditingUser] = useState(null);
   const [editForm] = Form.useForm();
+  const [searchText, setSearchText] = useState('');
+  const [searchedColumn, setSearchedColumn] = useState('');
+  const searchInput = useRef(null);
   
   const navigate = useNavigate();
 
@@ -83,14 +93,88 @@ const AdminDashboard = () => {
        setError('更新用户失败: ' + (error.response?.data?.message || error.message));
     }
   };
+
+  const handleSearch = (selectedKeys, confirm, dataIndex) => {
+    confirm();
+    setSearchText(selectedKeys[0]);
+    setSearchedColumn(dataIndex);
+  };
+
+  const handleReset = (clearFilters) => {
+    clearFilters();
+    setSearchText('');
+  };
+
+  const getColumnSearchProps = (dataIndex, displayName) => ({
+    filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }) => (
+      <div style={{ padding: 8 }}>
+        <Input
+          ref={searchInput}
+          placeholder={`搜索 ${displayName}`}
+          value={selectedKeys[0]}
+          onChange={e => setSelectedKeys(e.target.value ? [e.target.value] : [])}
+          onPressEnter={() => handleSearch(selectedKeys, confirm, dataIndex)}
+          style={{ marginBottom: 8, display: 'block' }}
+        />
+        <Space>
+          <Button
+            type="primary"
+            onClick={() => handleSearch(selectedKeys, confirm, dataIndex)}
+            icon={<SearchOutlined />}
+            size="small"
+            style={{ width: 90 }}
+          >
+            搜索
+          </Button>
+          <Button onClick={() => clearFilters && handleReset(clearFilters)} size="small" style={{ width: 90 }}>
+            重置
+          </Button>
+        </Space>
+      </div>
+    ),
+    filterIcon: filtered => <SearchOutlined style={{ color: filtered ? '#1890ff' : undefined }} />,
+    onFilter: (value, record) =>
+      record[dataIndex]
+        ? record[dataIndex].toString().toLowerCase().includes(value.toLowerCase())
+        : '',
+    onFilterDropdownOpenChange: visible => {
+      if (visible) {
+        setTimeout(() => searchInput.current?.select(), 100);
+      }
+    },
+  });
   
   const columns = [
     { title: 'ID', dataIndex: 'id', key: 'id', sorter: (a, b) => a.id - b.id },
-    { title: '用户名', dataIndex: 'username', key: 'username', sorter: (a, b) => a.username.localeCompare(b.username) },
-    { title: '电子邮箱', dataIndex: 'email', key: 'email' },
-    { title: '姓名', dataIndex: 'fullName', key: 'fullName' },
-    { title: '角色', dataIndex: 'role', key: 'role', render: role => <Tag color={role === 'ROLE_ADMIN' ? 'gold' : 'blue'}>{role}</Tag> },
-    { title: '状态', dataIndex: 'enabled', key: 'enabled', render: enabled => <Tag color={enabled ? 'success' : 'error'}>{enabled ? '激活' : '禁用'}</Tag> },
+    { title: '用户名', dataIndex: 'username', key: 'username', ...getColumnSearchProps('username', '用户名') },
+    { title: '电子邮箱', dataIndex: 'email', key: 'email', ...getColumnSearchProps('email', '电子邮箱') },
+    { title: '姓名', dataIndex: 'fullName', key: 'fullName', ...getColumnSearchProps('fullName', '姓名') },
+    { 
+      title: '角色', 
+      dataIndex: 'role', 
+      key: 'role', 
+      filters: [
+        { text: '管理员', value: 'ROLE_ADMIN' },
+        { text: '用户', value: 'ROLE_USER' },
+      ],
+      onFilter: (value, record) => record.role.indexOf(value) === 0,
+      render: role => {
+        const roleText = role === 'ROLE_ADMIN' ? '管理员' : '用户';
+        const color = role === 'ROLE_ADMIN' ? 'gold' : 'blue';
+        return <Tag color={color}>{roleText}</Tag>;
+      }
+    },
+    { 
+      title: '状态', 
+      dataIndex: 'enabled', 
+      key: 'enabled', 
+      filters: [
+        { text: '激活', value: true },
+        { text: '禁用', value: false },
+      ],
+      onFilter: (value, record) => record.enabled === value,
+      render: enabled => <Tag color={enabled ? 'success' : 'error'}>{enabled ? '激活' : '禁用'}</Tag> 
+    },
     {
       title: '操作',
       key: 'action',
@@ -110,7 +194,7 @@ const AdminDashboard = () => {
       <div style={{ background: '#fff', padding: 24, minHeight: 280, borderRadius: '8px' }}>
         <Title level={2} style={{ textAlign: 'center', marginBottom: '24px' }}>管理员控制面板</Title>
         
-        {error && <Alert message={error} type="danger" showIcon closable onClose={() => setError('')} style={{ marginBottom: 24 }} />}
+        {error && <Alert message={error} type="error" showIcon closable onClose={() => setError('')} style={{ marginBottom: 24 }} />}
         
         <Spin spinning={loading} tip="正在加载用户列表...">
             <Table columns={columns} dataSource={users} rowKey="id" />
@@ -119,7 +203,7 @@ const AdminDashboard = () => {
 
       <Modal
         title="编辑用户"
-        visible={isEditModalVisible}
+        open={isEditModalVisible}
         onOk={handleEdit}
         onCancel={() => setIsEditModalVisible(false)}
         okText="保存"

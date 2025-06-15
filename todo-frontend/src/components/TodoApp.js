@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Layout, Row, Col, Alert, Modal, Form, Input, Checkbox, Button, Spin, Typography } from 'antd';
+import { Layout, Row, Col, Alert, Modal, Form, Input, Checkbox, Button, Spin, Typography, AutoComplete } from 'antd';
 import TodoList from './TodoList';
 import TodoForm from './TodoForm';
 import TodoService from '../services/TodoService';
@@ -9,6 +9,7 @@ const { Title } = Typography;
 
 const TodoApp = () => {
   const [todos, setTodos] = useState([]);
+  const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [isEditModalVisible, setIsEditModalVisible] = useState(false);
@@ -24,7 +25,10 @@ const TodoApp = () => {
       setLoading(true);
       const response = await TodoService.getAllTodos();
       if (response.data && response.data.data) {
-        setTodos(response.data.data || []);
+        const fetchedTodos = response.data.data || [];
+        setTodos(fetchedTodos);
+        const uniqueCategories = [...new Set(fetchedTodos.map(todo => todo.category).filter(Boolean))];
+        setCategories(uniqueCategories);
       } else {
         setError('获取任务列表失败，API返回格式不符合预期');
       }
@@ -39,7 +43,11 @@ const TodoApp = () => {
     try {
       const response = await TodoService.createTodo(todo);
       if (response.data.code === 200) {
-        setTodos([...todos, response.data.data]);
+        const newTodo = response.data.data;
+        setTodos([...todos, newTodo]);
+        if (newTodo.category && !categories.includes(newTodo.category)) {
+          setCategories([...categories, newTodo.category]);
+        }
         setError(null);
       } else {
         setError('添加任务失败：' + response.data.message);
@@ -53,7 +61,11 @@ const TodoApp = () => {
     try {
       const response = await TodoService.updateTodo(id, updatedTodo);
       if (response.data.code === 200) {
-        setTodos(todos.map((todo) => (todo.id === id ? { ...todo, ...updatedTodo } : todo)));
+        const updatedTodos = todos.map((t) => (t.id === id ? { ...t, ...updatedTodo } : t));
+        setTodos(updatedTodos);
+        if (updatedTodo.category && !categories.includes(updatedTodo.category)) {
+          setCategories([...categories, updatedTodo.category]);
+        }
         setError(null);
       } else {
         setError('更新任务失败：' + response.data.message);
@@ -125,7 +137,7 @@ const TodoApp = () => {
         
         <Row justify="center" style={{ marginBottom: '24px' }}>
           <Col span={16}>
-            <TodoForm onAddTodo={handleAddTodo} />
+            <TodoForm onAddTodo={handleAddTodo} categories={categories} />
           </Col>
         </Row>
         
@@ -164,7 +176,13 @@ const TodoApp = () => {
             name="category"
             label="任务分类"
           >
-            <Input />
+            <AutoComplete
+              options={categories.map(cat => ({ value: cat }))}
+              placeholder="选择或输入分类"
+              filterOption={(inputValue, option) =>
+                option.value.toUpperCase().indexOf(inputValue.toUpperCase()) !== -1
+              }
+            />
           </Form.Item>
 
           <Form.Item name="complete" valuePropName="checked">
