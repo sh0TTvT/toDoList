@@ -1,0 +1,18 @@
+spring:
+  application:
+    name: gateway-service
+  cloud:
+    nacos:
+      discovery:
+        server-addr: 127.0.0.1:8848
+        ip: 127.0.0.1
+        port: 9090
+        heart-beat-interval: 5000
+        heart-beat-timeout: 15000
+        fail-fast: false
+        register-enabled: true  # 启用服务注册
+      config:
+        server-addr: 127.0.0.1:8848
+        file-extension: yaml
+  profiles:
+    active: dev 
